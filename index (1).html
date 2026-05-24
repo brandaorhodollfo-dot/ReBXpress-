@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>R&B Express - Calculadora de Frete</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        /* Suaviza transições de cores em toda a página */
+        *, *::before, *::after { transition: background-color 0.3s ease, border-color 0.3s ease; }
+    </style>
+</head>
+<body id="appBody" class="bg-[#0B0F19] text-slate-100 min-h-screen p-4 md:p-8 flex justify-center items-start">
+
+    <div class="w-full max-w-md space-y-5 pb-8">
+        
+        <div id="topbar" class="flex justify-between items-center bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-2xl">
+            <div class="space-y-0.5">
+                <h1 id="logoApp" class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                    R&B <span class="text-emerald-400 font-light">Express</span>
+                </h1>
+                <span id="subtituloApp" class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400/80 block">SISTEMA DE LOGÍSTICA</span>
+            </div>
+            
+            <button onclick="alternarModoNoturno()" id="btnTema" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 focus:outline-none">
+                <svg id="iconeTema" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 17.657l.707.707M6.343 6.364l.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="card-bg bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Configurações Operacionais
+            </h2>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Taxa Fixa Mínima (Até 4 KM)</label>
+                    <input type="number" id="taxaAdicionalBase" value="10.00" step="0.01" oninput="salvarConfiguracoes(); atualizarTabela(); calcularTaxa();"
+                        class="input-field w-full px-3.5 py-2.5 bg-[#1F2937] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500 font-semibold text-sm">
+                </div>
+                
+                <div class="col-span-2">
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Acréscimo por Retorno ao Cliente (%)</label>
+                    <input type="number" id="porcentagemRetorno" value="50" oninput="salvarConfiguracoes(); calcularTaxa();"
+                        class="input-field w-full px-3.5 py-2.5 bg-[#1F2937] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500 font-semibold text-sm">
+                </div>
+            </div>
+
+            <div class="subcard-bg bg-[#0B0F19] p-3 rounded-xl border border-slate-800/80 space-y-2">
+                <span class="text-[10px] font-bold text-slate-500 block uppercase tracking-wider mb-1">Tabela Progressiva por KM Excedente</span>
+                
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Até 20 KM:</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-emerald-400/80">R$</span>
+                        <input type="number" id="vKmAte20" value="1.50" step="0.01" oninput="salvarConfiguracoes(); atualizarTabela(); calcularTaxa();"
+                            class="table-input w-16 px-1.5 py-0.5 text-center bg-[#1F2937] border border-slate-700 rounded-md text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
+                        <span class="text-[11px] text-slate-500">/ km</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Até 30 KM:</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-emerald-400/80">R$</span>
+                        <input type="number" id="vKmAte30" value="1.40" step="0.01" oninput="salvarConfiguracoes(); atualizarTabela(); calcularTaxa();"
+                            class="table-input w-16 px-1.5 py-0.5 text-center bg-[#1F2937] border border-slate-700 rounded-md text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
+                        <span class="text-[11px] text-slate-500">/ km</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Acima de 30 KM:</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-semibold text-emerald-400/80">R$</span>
+                        <input type="number" id="vKmAcima30" value="1.30" step="0.01" oninput="salvarConfiguracoes(); atualizarTabela(); calcularTaxa();"
+                            class="table-input w-16 px-1.5 py-0.5 text-center bg-[#1F2937] border border-slate-700 rounded-md text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
+                        <span class="text-[11px] text-slate-500">/ km</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-bg bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">⚡ Cálculo em Tempo Real</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Modalidade do Veículo</label>
+                    <div id="seletorVeiculo" class="subcard-bg grid grid-cols-3 gap-1 bg-[#0B0F19] p-1 rounded-xl border border-slate-800/80">
+                        <button onclick="selecionarVeiculo('moto')" id="btn-moto" class="py-2 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow-md">
+                            MOTO 🏍️
+                        </button>
+                        <button onclick="selecionarVeiculo('carro')" id="btn-carro" class="py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200">
+                            CARRO 🚗
+                        </button>
+                        <button onclick="selecionarVeiculo('caminhao')" id="btn-caminhao" class="py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200">
+                            CAMINHÃO 1
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Distância da Corrida (KM)</label>
+                    <input type="number" id="distanciaAtual" placeholder="Digite a quilometragem" step="0.1" oninput="calcularTaxa();"
+                        class="input-field w-full px-4 py-3 bg-[#1F2937] border border-slate-700 rounded-xl text-white text-lg focus:outline-none focus:border-emerald-500 font-bold placeholder-slate-600">
+                </div>
+
+                <label class="subcard-bg flex items-center space-x-3 cursor-pointer select-none bg-[#1F2937]/40 p-3 rounded-xl border border-slate-800/80 hover:border-slate-700">
+                    <input type="checkbox" id="precisaRetorno" onchange="calcularTaxa();"
+                        class="w-5 h-5 text-emerald-500 bg-[#1F2937] border-slate-700 rounded focus:ring-emerald-500 focus:ring-offset-slate-900">
+                    <span class="label-text text-xs font-medium text-slate-300">Houve retorno de mercadoria/cliente?</span>
+                </label>
+
+                <div id="resultadoBox" class="hidden space-y-3">
+                    <div class="res-box bg-emerald-950/20 p-5 rounded-xl text-center border border-emerald-500/20 shadow-inner">
+                        <span id="resultadoTexto" class="text-4xl font-extrabold text-emerald-400 tracking-tight">R$ 0,00</span>
+                        <div id="detalheCalculo" class="text-[11px] text-slate-400 mt-2 font-medium tracking-wide"></div>
+                    </div>
+                    
+                    <button onclick="compartilharComanda()" class="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 px-4 rounded-xl shadow-lg transform active:scale-[0.98] text-sm tracking-wide">
+                        COMPARTILHAR COMANDA R&B
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-bg bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">📊 Valores Prontos de Referência</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                            <th class="pb-2.5">Distância</th>
+                            <th class="pb-2.5">Taxa / KM</th>
+                            <th class="pb-2.5 text-right">Total Sem Retorno</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela" class="text-xs text-slate-300 divide-y divide-slate-800/40">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-center space-y-2 pt-2 border-t border-slate-800/50">
+            <p class="text-[10px] text-slate-500">© 2026 R&B Express. Todos os direitos reservados.</p>
+            <div class="flex justify-center gap-4 text-[11px] font-medium text-slate-400">
+                <a href="#privacidade" onclick="alert('Política de Privacidade:\nEste aplicativo é de uso operacional interno. Não coletamos, armazenamos ou compartilhamos dados pessoais ou de localização dos usuários de forma remota.')" class="hover:text-emerald-400 underline">Política de Privacidade</a>
+                <a href="#termos" onclick="alert('Termos de Uso:\nOs valores apresentados são simulações baseadas em parâmetros customizáveis e devem ser usados apenas como referência logística.')" class="hover:text-emerald-400 underline">Termos de Uso</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let modoEscuroAtivo = true;
+        let valorFinalGlobal = 0;
+        let valorBaseGlobal = 0;   
+        let valorRetornoGlobal = 0; 
+        let veiculoSelecionado = 'moto';
+
+        const multiplicadoresVeiculo = {
+            moto: 1.0,
+            carro: 2.5,
+            caminhao: 5.0
+        };
+
+        // Carrega configurações guardadas no dispositivo Android
+        function carregarConfiguracoes() {
+            if(localStorage.getItem('taxaAdicionalBase')) {
+                document.getElementById('taxaAdicionalBase').value = localStorage.getItem('taxaAdicionalBase');
+                document.getElementById('porcentagemRetorno').value = localStorage.getItem('porcentagemRetorno');
+                document.getElementById('vKmAte20').value = localStorage.getItem('vKmAte20');
+                document.getElementById('vKmAte30').value = localStorage.getItem('vKmAte30');
+                document.getElementById('vKmAcima30').value = localStorage.getItem('vKmAcima30');
+            }
+        }
+
+        function salvarConfiguracoes() {
+            localStorage.setItem('taxaAdicionalBase', document.getElementById('taxaAdicionalBase').value);
+            localStorage.setItem('porcentagemRetorno', document.getElementById('porcentagemRetorno').value);
+            localStorage.setItem('vKmAte20', document.getElementById('vKmAte20').value);
+            localStorage.setItem('vKmAte30', document.getElementById('vKmAte30').value);
+            localStorage.setItem('vKmAcima30', document.getElementById('vKmAcima30').value);
+        }
+
+        function selecionarVeiculo(tipo) {
+            veiculoSelecionado = tipo;
+            const classesMoto = document.getElementById('btn-moto');
+            const classesCarro = document.getElementById('btn-carro');
+            const classesCaminhao = document.getElementById('btn-caminhao');
+
+            [classesMoto, classesCarro, classesCaminhao].forEach(btn => {
+                btn.className = modoEscuroAtivo 
+                    ? "py-2 text-xs font-semibold rounded-lg text-slate-400 hover:text-slate-200"
+                    : "py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900";
+            });
+
+            const ativo = document.getElementById(`btn-${tipo}`);
+            ativo.className = modoEscuroAtivo
+                ? "py-2 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow-md"
+                : "py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-md";
+
+            atualizarTabela();
+            calcularTaxa();
+        }
+
+        function alternarModoNoturno() {
+            modoEscuroAtivo = !modoEscuroAtivo;
+            
+            const body = document.getElementById('appBody');
+            const topbar = document.getElementById('topbar');
+            const logo = document.getElementById('logoApp');
+            const subtitulo = document.getElementById('subtituloApp');
+            const btnTema = document.getElementById('btnTema');
+            const iconeTema = document.getElementById('iconeTema');
+
+            if (modoEscuroAtivo) {
+                body.className = "bg-[#0B0F19] text-slate-100 min-h-screen p-4 md:p-8 flex justify-center items-start";
+                topbar.className = "flex justify-between items-center bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-2xl";
+                logo.className = "text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent";
+                subtitulo.className = "text-[11px] font-semibold uppercase tracking-widest text-emerald-400/80 block";
+                btnTema.className = "p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 focus:outline-none";
+                iconeTema.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 17.657l.707.707M6.343 6.364l.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z" />`;
+                
+                document.querySelectorAll('.card-bg').forEach(el => el.className = "card-bg bg-[#111827] p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4");
+                document.querySelectorAll('.input-field').forEach(el => el.className = "input-field w-full px-3.5 py-2.5 bg-[#1F2937] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500 font-semibold text-sm");
+                document.querySelectorAll('.subcard-bg').forEach(el => el.className = "subcard-bg bg-[#0B0F19] p-3 rounded-xl border border-slate-800/80 space-y-2");
+                document.querySelectorAll('.label-text').forEach(el => el.className = "label-text text-xs font-medium text-slate-300");
+                document.querySelectorAll('.res-box').forEach(el => el.className = "res-box bg-emerald-950/20 p-5 rounded-xl text-center border border-emerald-500/20 shadow-inner");
+                document.querySelectorAll('.table-input').forEach(el => el.className = "table-input w-16 px-1.5 py-0.5 text-center bg-[#1F2937] border border-slate-700 rounded-md text-emerald-400 font-bold focus:outline-none focus:border-emerald-500");
+            } else {
+                body.className = "bg-[#F3F4F6] text-slate-900 min-h-screen p-4 md:p-8 flex justify-center items-start";
+                topbar.className = "flex justify-between items-center bg-white p-5 rounded-2xl border border-slate-200 shadow-xl";
+                logo.className = "text-2xl font-extrabold tracking-tight text-slate-900";
+                subtitulo.className = "text-[11px] font-bold uppercase tracking-widest text-emerald-600 block";
+                btnTema.className = "p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 focus:outline-none";
+                iconeTema.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9 9 0 1020.354 15.354z" />`;
+                
+                document.querySelectorAll('.card-bg').forEach(el => el.className = "card-bg bg-white p-5 rounded-2xl border border-slate-200 shadow-md space-y-4");
+                document.querySelectorAll('.input-field').forEach(el => el.className = "input-field w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-emerald-500 font-semibold text-sm");
+                document.querySelectorAll('.subcard-bg').forEach(el => el.className = "subcard-bg bg-slate-100 p-3 rounded-xl border border-slate-200 space-y-2");
+                document.querySelectorAll('.label-text').forEach(el => el.className = "label-text text-xs font-semibold text-slate-700");
+                document.querySelectorAll('.res-box').forEach(el => el.className = "res-box bg-emerald-50 p-5 rounded-xl text-center border border-emerald-200 shadow-inner");
+                document.querySelectorAll('.table-input').forEach(el => el.className = "table-input w-16 px-1.5 py-0.5 text-center bg-slate-50 border border-slate-300 rounded-md text-emerald-600 font-bold focus:outline-none focus:border-emerald-500");
+            }
+            selecionarVeiculo(veiculoSelecionado);
+        }
+
+        function obterValorPorKm(distancia) {
+            const v20 = parseFloat(document.getElementById('vKmAte20').value) || 0;
+            const v30 = parseFloat(document.getElementById('vKmAte30').value) || 0;
+            const vAcima = parseFloat(document.getElementById('vKmAcima30').value) || 0;
+
+            let taxaBase = 0;
+            if (distancia <= 20) taxaBase = v20;
+            else if (distancia <= 30) taxaBase = v30;
+            else taxaBase = vAcima;
+
+            return taxaBase * multiplicadoresVeiculo[veiculoSelecionado];
+        }
+
+        function calcularTaxa() {
+            const km = parseFloat(document.getElementById('distanciaAtual').value) || 0;
+            const vAdicional = parseFloat(document.getElementById('taxaAdicionalBase').value) || 0;
+            const pRetorno = (parseFloat(document.getElementById('porcentagemRetorno').value) || 0) / 100;
+            const precisaRetorno = document.getElementById('precisaRetorno').checked;
+
+            const resultadoBox = document.getElementById('resultadoBox');
+            const resultadoTexto = document.getElementById('resultadoTexto');
+            const detalheCalculo = document.getElementById('detalheCalculo');
+
+            if (km <= 0) {
+                resultadoBox.classList.add('hidden');
+                return;
+            }
+
+            const vKm = obterValorPorKm(km);
+            let custoBase = vAdicional;
+            let textoExplicativo = "Até 4 KM: Cobertura da Taxa Mínima Fixa";
+
+            if (km > 4) {
+                const kmExcedente = km - 4;
+                custoBase += (kmExcedente * vKm);
+                textoExplicativo = `Faturamento (${veiculoSelecionado.toUpperCase()}): Taxa Fixa + ${kmExcedente.toFixed(1)} KM excedentes (R$ ${vKm.toFixed(2)}/km)`;
+            }
+
+            valorBaseGlobal = custoBase; 
+            
+            if (precisaRetorno) {
+                valorRetornoGlobal = custoBase * pRetorno; 
+                custoBase += valorRetornoGlobal;
+                textoExplicativo += ` • Retorno proporcional (+${pRetorno * 100}%): R$ ${valorRetornoGlobal.toFixed(2)}`;
+            } else {
+                valorRetornoGlobal = 0;
+            }
+
+            valorFinalGlobal = custoBase;
+            resultadoTexto.innerText = custoBase.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            detalheCalculo.innerText = textoExplicativo;
+            resultadoBox.classList.remove('hidden');
+        }
+
+        function atualizarTabela() {
+            const vAdicional = parseFloat(document.getElementById('taxaAdicionalBase').value) || 0;
+            const distancias = [2, 4, 10, 20, 25, 30, 35, 40];
+            const corpoTabela = document.getElementById('corpoTabela');
+            
+            let linesHtml = '';
+
+            distancias.forEach(dist => {
+                const vKm = obterValorPorKm(dist);
+                let totalEstimated = vAdicional;
+                let detalheKm = "Isento";
+
+                if (dist > 4) {
+                    const excedente = dist - 4;
+                    totalEstimated += (excedente * vKm);
+                    detalheKm = `R$ ${vKm.toFixed(2)}`;
+                }
+
+                const corTextoValor = modoEscuroAtivo ? 'text-emerald-400' : 'text-emerald-600';
+                const corTextoDistancia = modoEscuroAtivo ? 'text-slate-200' : 'text-slate-800';
+
+                linesHtml += `
+                    <tr class="border-b border-slate-800/20">
+                        <td class="py-3 font-semibold ${corTextoDistancia}">${dist} KM</td>
+                        <td class="py-3 text-[11px] text-slate-400 font-medium">${detalheKm}</td>
+                        <td class="py-3 text-right font-bold ${corTextoValor}">${totalEstimated.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    </tr>
+                `;
+            });
+
+            corpoTabela.innerHTML = linesHtml;
+        }
+
+        function compartilharComanda() {
+            const km = parseFloat(document.getElementById('distanciaAtual').value) || 0;
+            const checkboxRetorno = document.getElementById('precisaRetorno').checked;
+            const pRetorno = parseFloat(document.getElementById('porcentagemRetorno').value) || 0;
+            
+            const valorTotalFormatado = valorFinalGlobal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const valorBaseFormatado = valorBaseGlobal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const valorRetornoFormatado = valorRetornoGlobal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            const veiculosNomes = { moto: "MOTO 🏍️", carro: "CARRO 🚗", caminhao: "CAMINHÃO 🚛" };
+            const veiculoTexto = veiculosNomes[veiculoSelecionado];
+
+            let blocoRetorno = `🔄 *Retorno Operacional:* Não`;
+            if (checkboxRetorno) {
+                blocoRetorno = `🔄 *Retorno Operacional:* Sim (${pRetorno}%)
+💵 *Valor da Ida:* ${valorBaseFormatado}
+➕ *Taxa de Retorno:* ${valorRetornoFormatado}`;
+            }
+
+            const textoComanda = 
+`⚡ *R&B EXPRESS - COMPROVANTE DE FRETE*
+--------------------------------
+📦 *Modalidade:* ${veiculoTexto}
+📍 *Distância:* ${km} KM
+${blocoRetorno}
+--------------------------------
+💰 *VALOR TOTAL DO FRETE:* ${valorTotalFormatado}
+--------------------------------
+_Logística Inteligente R&B Express_`;
+
+            // Tratamento robusto para Android WebView (evita erros se a API nativa falhar)
+            if (navigator.share && window.isSecureContext) {
+                navigator.share({
+                    title: 'R&B Express - Frete',
+                    text: textoComanda
+                }).catch(() => copiarParaClipboard(textoComanda));
+            } else {
+                copiarParaClipboard(textoComanda);
+            }
+        }
+
+        function copiarParaClipboard(texto) {
+            const aux = document.createElement("textarea");
+            aux.value = texto;
+            document.body.appendChild(aux);
+            aux.select();
+            document.execCommand("copy");
+            document.body.removeChild(aux);
+            alert("Comanda R&B Express copiada com sucesso!");
+        }
+
+        window.onload = function() {
+            carregarConfiguracoes();
+            atualizarTabela();
+        };
+    </script>
+</body>
+</html>
